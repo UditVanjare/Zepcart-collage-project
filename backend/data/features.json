@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "icon": "🚚",
+    "title": "Free Delivery",
+    "subtitle": "On orders over ₹199"
+  },
+  {
+    "id": 2,
+    "icon": "✨",
+    "title": "Fresh Quality",
+    "subtitle": "Daily quality checked"
+  },
+  {
+    "id": 3,
+    "icon": "🔒",
+    "title": "Secure Payment",
+    "subtitle": "UPI, Card & COD"
+  },
+  {
+    "id": 4,
+    "icon": "⚡",
+    "title": "Express Dispatch",
+    "subtitle": "Delivering soon to you"
+  }
+]

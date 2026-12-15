@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "badge": "NEW FRESH COLLECTION",
+    "title": "Fresh Groceries & Daily Needs, Delivered Fast",
+    "subtitle": "Handpicked farm produce, dairy, snacks, and everyday essentials delivered soon to your doorstep.",
+    "ctaText": "Shop Now →",
+    "targetCategory": "All",
+    "image": "images/hero-poster-1.jpg",
+    "theme": "light"
+  },
+  {
+    "id": 2,
+    "badge": "PARTY & CRAVINGS",
+    "title": "Midnight Snacks, Chilled Drinks & Sweet Treats",
+    "subtitle": "Stock up on kettle chips, sodas, energy drinks, and chocolates with instant express delivery.",
+    "ctaText": "Explore Snacks →",
+    "targetCategory": "Snacks & Munchies",
+    "image": "images/hero-poster-2.jpg",
+    "theme": "dark"
+  },
+  {
+    "id": 3,
+    "badge": "MORNING ESSENTIALS",
+    "title": "Start Your Morning with Fresh Dairy & Bakery",
+    "subtitle": "Farm-fresh milk, artisan brown bread, butter, eggs, and rich coffee ready before breakfast.",
+    "ctaText": "Shop Breakfast →",
+    "targetCategory": "Dairy, Bread & Eggs",
+    "image": "images/hero-poster-3.jpg",
+    "theme": "light"
+  }
+]

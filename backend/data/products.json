@@ -1,0 +1,506 @@
+[
+  {
+    "id": 1,
+    "name": "Amul Gold Full Cream Milk",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "500 ml",
+    "price": 34,
+    "mrp": 36,
+    "image": "images/milk.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Amul Masti Pouch Curd",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "380 g",
+    "price": 37,
+    "mrp": 37,
+    "image": "images/curd.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Amul Taaza Toned Milk",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "500 ml",
+    "price": 28,
+    "mrp": 30,
+    "image": "images/milk-blue.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Amul Masti Cup Curd",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "200 g",
+    "price": 26,
+    "mrp": 26,
+    "image": "images/curd-cup.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Amul Pasteurised Butter",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "100 g",
+    "price": 58,
+    "mrp": 62,
+    "image": "images/butter.jpg"
+  },
+  {
+    "id": 6,
+    "name": "Harvest Brown Bread",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "400 g",
+    "price": 45,
+    "mrp": 50,
+    "image": "images/bread.jpg"
+  },
+  {
+    "id": 7,
+    "name": "Farm Fresh White Eggs",
+    "category": "Dairy, Bread & Eggs",
+    "unit": "6 pieces",
+    "price": 54,
+    "mrp": 60,
+    "image": "images/eggs.jpg"
+  },
+  {
+    "id": 8,
+    "name": "Red Rock Deli Kettle Chips (Basil Thai)",
+    "category": "Snacks & Munchies",
+    "unit": "58 g",
+    "price": 51,
+    "mrp": 60,
+    "image": "images/chips-red.jpg"
+  },
+  {
+    "id": 9,
+    "name": "Too Yumm Cheese Balls Puffs",
+    "category": "Snacks & Munchies",
+    "unit": "40 g",
+    "price": 32,
+    "mrp": 35,
+    "image": "images/puffs.jpg"
+  },
+  {
+    "id": 10,
+    "name": "Lay's Classic Salted Chips",
+    "category": "Snacks & Munchies",
+    "unit": "50 g",
+    "price": 20,
+    "mrp": 20,
+    "image": "images/chips.jpg"
+  },
+  {
+    "id": 11,
+    "name": "Protein Chef Salted Peanuts",
+    "category": "Snacks & Munchies",
+    "unit": "100 g",
+    "price": 59,
+    "mrp": 65,
+    "image": "images/peanuts.jpg"
+  },
+  {
+    "id": 12,
+    "name": "Kurkure Masala Munch",
+    "category": "Snacks & Munchies",
+    "unit": "75 g",
+    "price": 20,
+    "mrp": 20,
+    "image": "images/kurkure.jpg"
+  },
+  {
+    "id": 13,
+    "name": "Haldiram's Aloo Bhujia",
+    "category": "Snacks & Munchies",
+    "unit": "200 g",
+    "price": 55,
+    "mrp": 60,
+    "image": "images/bhujia.jpg"
+  },
+  {
+    "id": 14,
+    "name": "Coca-Cola Diet Coke Soft Drink",
+    "category": "Cold Drinks & Juices",
+    "unit": "330 ml",
+    "price": 40,
+    "mrp": 40,
+    "image": "images/cola.jpg"
+  },
+  {
+    "id": 15,
+    "name": "Bisleri Packaged Water",
+    "category": "Cold Drinks & Juices",
+    "unit": "1 ltr",
+    "price": 20,
+    "mrp": 20,
+    "image": "images/water.jpg"
+  },
+  {
+    "id": 16,
+    "name": "Sprite Lime Flavored Soft Drink",
+    "category": "Cold Drinks & Juices",
+    "unit": "750 ml",
+    "price": 38,
+    "mrp": 40,
+    "image": "images/sprite.jpg"
+  },
+  {
+    "id": 17,
+    "name": "Red Bull Energy Drink",
+    "category": "Cold Drinks & Juices",
+    "unit": "250 ml",
+    "price": 125,
+    "mrp": 125,
+    "image": "images/energy-drink.jpg"
+  },
+  {
+    "id": 18,
+    "name": "Real Mixed Fruit Juice",
+    "category": "Cold Drinks & Juices",
+    "unit": "1 L",
+    "price": 115,
+    "mrp": 130,
+    "image": "images/juice.jpg"
+  },
+  {
+    "id": 19,
+    "name": "Amul Kool Cold Coffee",
+    "category": "Cold Drinks & Juices",
+    "unit": "200 ml",
+    "price": 25,
+    "mrp": 25,
+    "image": "images/coffee-drink.jpg"
+  },
+  {
+    "id": 20,
+    "name": "Chupa Chups Sour Bites Candy",
+    "category": "Candies & Gums",
+    "unit": "66 g",
+    "price": 34,
+    "mrp": 35,
+    "image": "images/candy-sour.jpg"
+  },
+  {
+    "id": 21,
+    "name": "Parle Melody Chocolaty Toffee",
+    "category": "Candies & Gums",
+    "unit": "138 g",
+    "price": 50,
+    "mrp": 50,
+    "image": "images/toffee.jpg"
+  },
+  {
+    "id": 22,
+    "name": "Parle Poppins Candy",
+    "category": "Candies & Gums",
+    "unit": "100 g",
+    "price": 17,
+    "mrp": 30,
+    "image": "images/poppins.jpg"
+  },
+  {
+    "id": 23,
+    "name": "Cadbury Choclairs Gold Pack",
+    "category": "Candies & Gums",
+    "unit": "140 g",
+    "price": 50,
+    "mrp": 50,
+    "image": "images/choclairs.jpg"
+  },
+  {
+    "id": 24,
+    "name": "Happydent Sugar Free Gum",
+    "category": "Candies & Gums",
+    "unit": "30.6 g",
+    "price": 48,
+    "mrp": 50,
+    "image": "images/gum.jpg"
+  },
+  {
+    "id": 25,
+    "name": "Fresh Yellow Bananas",
+    "category": "Fruits & Vegetables",
+    "unit": "6 pieces",
+    "price": 38,
+    "mrp": 45,
+    "image": "images/banana.jpg"
+  },
+  {
+    "id": 26,
+    "name": "Hybrid Red Tomatoes",
+    "category": "Fruits & Vegetables",
+    "unit": "500 g",
+    "price": 26,
+    "mrp": 32,
+    "image": "images/tomato.jpg"
+  },
+  {
+    "id": 27,
+    "name": "Fresh Potatoes (Aloo)",
+    "category": "Fruits & Vegetables",
+    "unit": "1 kg",
+    "price": 35,
+    "mrp": 42,
+    "image": "images/potato.jpg"
+  },
+  {
+    "id": 28,
+    "name": "Fresh Green Coriander",
+    "category": "Fruits & Vegetables",
+    "unit": "100 g",
+    "price": 15,
+    "mrp": 20,
+    "image": "images/coriander.jpg"
+  },
+  {
+    "id": 29,
+    "name": "Maggi 2-Minute Noodles",
+    "category": "Breakfast & Instant Food",
+    "unit": "280 g (4 pack)",
+    "price": 56,
+    "mrp": 60,
+    "image": "images/noodles.jpg"
+  },
+  {
+    "id": 30,
+    "name": "Kellogg's Corn Flakes",
+    "category": "Breakfast & Instant Food",
+    "unit": "250 g",
+    "price": 110,
+    "mrp": 125,
+    "image": "images/cornflakes.jpg"
+  },
+  {
+    "id": 31,
+    "name": "Nescafe Classic Coffee",
+    "category": "Breakfast & Instant Food",
+    "unit": "45 g",
+    "price": 165,
+    "mrp": 180,
+    "image": "images/coffee.jpg"
+  },
+  {
+    "id": 32,
+    "name": "Oreo Chocolate Cream Biscuits",
+    "category": "Sweet Tooth",
+    "unit": "120 g",
+    "price": 35,
+    "mrp": 40,
+    "image": "images/biscuits.jpg"
+  },
+  {
+    "id": 33,
+    "name": "Cadbury Dairy Milk Silk",
+    "category": "Sweet Tooth",
+    "unit": "150 g",
+    "price": 175,
+    "mrp": 195,
+    "image": "images/chocolate.jpg"
+  },
+  {
+    "id": 34,
+    "name": "Moov Pain Relief Spray",
+    "category": "Pharma & Wellness",
+    "unit": "80 g",
+    "price": 275,
+    "mrp": 310,
+    "image": "images/pharma.jpg"
+  },
+  {
+    "id": 35,
+    "name": "Eno Lemon Antacid Sachet Pack",
+    "category": "Pharma & Wellness",
+    "unit": "30 g (6 pcs)",
+    "price": 54,
+    "mrp": 60,
+    "image": "images/eno.jpg"
+  },
+  {
+    "id": 36,
+    "name": "Pedigree Adult Dog Food",
+    "category": "Pet Care",
+    "unit": "1.2 kg",
+    "price": 295,
+    "mrp": 330,
+    "image": "images/petfood.jpg"
+  },
+  {
+    "id": 37,
+    "name": "Pampers Active Baby Diapers",
+    "category": "Baby Care",
+    "unit": "20 pieces",
+    "price": 299,
+    "mrp": 349,
+    "image": "images/diapers.jpg"
+  },
+  {
+    "id": 38,
+    "name": "Fresh Red Onions",
+    "category": "Fruits & Vegetables",
+    "unit": "1 kg",
+    "price": 36,
+    "mrp": 45,
+    "image": "images/onion.jpg"
+  },
+  {
+    "id": 39,
+    "name": "Shimla Red Apples",
+    "category": "Fruits & Vegetables",
+    "unit": "500 g",
+    "price": 89,
+    "mrp": 110,
+    "image": "images/apple.jpg"
+  },
+  {
+    "id": 40,
+    "name": "Saffola Classic Masala Oats",
+    "category": "Breakfast & Instant Food",
+    "unit": "500 g",
+    "price": 185,
+    "mrp": 210,
+    "image": "images/oats.jpg"
+  },
+  {
+    "id": 41,
+    "name": "Kissan Mixed Fruit Jam",
+    "category": "Breakfast & Instant Food",
+    "unit": "500 g",
+    "price": 165,
+    "mrp": 190,
+    "image": "images/jam.jpg"
+  },
+  {
+    "id": 42,
+    "name": "Kellogg's Multigrain Chocos",
+    "category": "Breakfast & Instant Food",
+    "unit": "385 g",
+    "price": 195,
+    "mrp": 220,
+    "image": "images/chocos.jpg"
+  },
+  {
+    "id": 43,
+    "name": "Nestle KitKat Wafer Bar",
+    "category": "Sweet Tooth",
+    "unit": "38.5 g",
+    "price": 35,
+    "mrp": 40,
+    "image": "images/kitkat.jpg"
+  },
+  {
+    "id": 44,
+    "name": "Nutella Hazelnut Cocoa Spread",
+    "category": "Sweet Tooth",
+    "unit": "350 g",
+    "price": 360,
+    "mrp": 395,
+    "image": "images/nutella.jpg"
+  },
+  {
+    "id": 45,
+    "name": "Cadbury 5 Star Chocolate Bar",
+    "category": "Sweet Tooth",
+    "unit": "40 g",
+    "price": 20,
+    "mrp": 25,
+    "image": "images/5star.jpg"
+  },
+  {
+    "id": 46,
+    "name": "Dettol Antiseptic Liquid",
+    "category": "Pharma & Wellness",
+    "unit": "250 ml",
+    "price": 145,
+    "mrp": 158,
+    "image": "images/dettol.jpg"
+  },
+  {
+    "id": 47,
+    "name": "Vicks VapoRub Relief Balm",
+    "category": "Pharma & Wellness",
+    "unit": "50 ml",
+    "price": 175,
+    "mrp": 195,
+    "image": "images/vicks.jpg"
+  },
+  {
+    "id": 48,
+    "name": "Electral ORS Hydration Pack",
+    "category": "Pharma & Wellness",
+    "unit": "21.8 g",
+    "price": 22,
+    "mrp": 24,
+    "image": "images/ors.jpg"
+  },
+  {
+    "id": 49,
+    "name": "Himalaya Gentle Baby Powder",
+    "category": "Baby Care",
+    "unit": "200 g",
+    "price": 165,
+    "mrp": 185,
+    "image": "images/baby-powder.jpg"
+  },
+  {
+    "id": 50,
+    "name": "Himalaya Soft Baby Lotion",
+    "category": "Baby Care",
+    "unit": "200 ml",
+    "price": 185,
+    "mrp": 210,
+    "image": "images/baby-lotion.jpg"
+  },
+  {
+    "id": 51,
+    "name": "Himalaya Gentle Baby Wipes",
+    "category": "Baby Care",
+    "unit": "72 pieces",
+    "price": 145,
+    "mrp": 175,
+    "image": "images/baby-wipes.jpg"
+  },
+  {
+    "id": 52,
+    "name": "Nestle Cerelac Baby Cereal",
+    "category": "Baby Care",
+    "unit": "300 g",
+    "price": 265,
+    "mrp": 285,
+    "image": "images/cerelac.jpg"
+  },
+  {
+    "id": 53,
+    "name": "Whiskas Ocean Fish Cat Food",
+    "category": "Pet Care",
+    "unit": "1.2 kg",
+    "price": 410,
+    "mrp": 450,
+    "image": "images/catfood.jpg"
+  },
+  {
+    "id": 54,
+    "name": "Pedigree Dentastix Dog Treats",
+    "category": "Pet Care",
+    "unit": "180 g",
+    "price": 175,
+    "mrp": 195,
+    "image": "images/dentastix.jpg"
+  },
+  {
+    "id": 55,
+    "name": "Pedigree Chicken & Liver Gravy",
+    "category": "Pet Care",
+    "unit": "70 g",
+    "price": 45,
+    "mrp": 50,
+    "image": "images/pedigree-gravy.jpg"
+  },
+  {
+    "id": 56,
+    "name": "Drools Optimum Adult Dog Food",
+    "category": "Pet Care",
+    "unit": "1.2 kg",
+    "price": 260,
+    "mrp": 299,
+    "image": "images/drools.jpg"
+  }
+]

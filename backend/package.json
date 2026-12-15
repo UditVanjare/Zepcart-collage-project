@@ -1,0 +1,18 @@
+{
+  "name": "zepcart-backend",
+  "version": "1.0.0",
+  "description": "Express backend for Zepcart grocery store",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "mongodb-memory-server": "^12.0.0",
+    "mongoose": "^9.13.5"
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "name": "Dairy, Bread & Eggs",
+    "image": "images/milk.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Fruits & Vegetables",
+    "image": "images/banana.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Cold Drinks & Juices",
+    "image": "images/cola.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Snacks & Munchies",
+    "image": "images/chips.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Breakfast & Instant Food",
+    "image": "images/noodles.jpg"
+  },
+  {
+    "id": 6,
+    "name": "Sweet Tooth",
+    "image": "images/chocolate.jpg"
+  },
+  {
+    "id": 7,
+    "name": "Candies & Gums",
+    "image": "images/poppins.jpg"
+  },
+  {
+    "id": 8,
+    "name": "Pharma & Wellness",
+    "image": "images/pharma.jpg"
+  },
+  {
+    "id": 9,
+    "name": "Baby Care",
+    "image": "images/diapers.jpg"
+  },
+  {
+    "id": 10,
+    "name": "Pet Care",
+    "image": "images/petfood.jpg"
+  }
+]

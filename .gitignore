@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep .env.example in Git)
+.env
+.env.local
+.env.*.local
+
+# Local MongoDB database files
+backend/mongodb-data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE folders
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build & temporary files
+dist/
+build/
+coverage/
+.cache/
+tmp/
+*.zip
