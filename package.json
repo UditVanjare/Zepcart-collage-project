@@ -1,0 +1,13 @@
+{
+  "name": "zepcart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zepcart express grocery delivery app",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "postinstall": "npm --prefix backend install"
+  }
+}

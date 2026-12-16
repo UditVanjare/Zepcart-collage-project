@@ -5,8 +5,20 @@ const path = require('path');
 const mongoose = require('mongoose');
 
 async function connectDB() {
-  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/zepcart';
+  const isProd = process.env.NODE_ENV === 'production';
+  const mongoUri = process.env.MONGO_URI || (isProd ? '' : 'mongodb://127.0.0.1:27017/zepcart');
+
+  if (!mongoUri) {
+    console.error('MONGO_URI environment variable is required in production.');
+    process.exit(1);
+  }
+
   const isLocalDefault = mongoUri.includes('127.0.0.1') || mongoUri.includes('localhost');
+
+  if (isProd && isLocalDefault) {
+    console.error('MONGO_URI cannot point to localhost in production. Set your MongoDB Atlas URI.');
+    process.exit(1);
+  }
 
   try {
     // Try connecting to configured MongoDB (Atlas or already-running local mongod)
@@ -15,7 +27,7 @@ async function connectDB() {
     });
     console.log('Connected to MongoDB database:', mongoose.connection.name);
   } catch (err) {
-    if (!isLocalDefault) {
+    if (!isLocalDefault || isProd) {
       console.error('MongoDB connection failed:', err.message);
       process.exit(1);
     }

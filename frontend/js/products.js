@@ -264,13 +264,13 @@ function getFilteredAndSortedProducts() {
 
 function sortProducts(list) {
   if (currentSort === 'price-asc') {
-    return list.toSorted((a, b) => a.price - b.price);
+    return [...list].sort((a, b) => a.price - b.price);
   }
   if (currentSort === 'price-desc') {
-    return list.toSorted((a, b) => b.price - a.price);
+    return [...list].sort((a, b) => b.price - a.price);
   }
   if (currentSort === 'discount') {
-    return list.toSorted((a, b) => {
+    return [...list].sort((a, b) => {
       const discA = a.mrp > a.price ? (a.mrp - a.price) / a.mrp : 0;
       const discB = b.mrp > b.price ? (b.mrp - b.price) / b.mrp : 0;
       return discB - discA;

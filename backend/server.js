@@ -9,7 +9,13 @@ const path = require('path');
 const connectDB = require('./config/db');
 
 const seedIfEmpty = require('./seed');
-const { hashPassword, verifyPassword } = require('./config/authUtils');
+const {
+  normalizePhone,
+  hashPassword,
+  verifyPassword,
+  signToken,
+  verifyToken,
+} = require('./config/authUtils');
 
 const Product = require('./models/Product');
 const Category = require('./models/Category');
@@ -22,12 +28,31 @@ const Admin = require('./models/Admin');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+const IS_PROD = process.env.NODE_ENV === 'production';
+const ALLOWED_ORIGINS = String(process.env.ALLOWED_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 
-app.use(express.json());
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '1mb' }));
 
-// Allow simple cross-origin requests
+// Security headers and configurable CORS
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  const requestOrigin = req.headers.origin;
+  if (ALLOWED_ORIGINS.length > 0) {
+    if (requestOrigin && ALLOWED_ORIGINS.includes(requestOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+      res.setHeader('Vary', 'Origin');
+    }
+  } else if (!IS_PROD) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') {
@@ -35,6 +60,34 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// Lightweight in-memory rate limiter for auth endpoints
+const authRateHits = new Map();
+function authRateLimiter(req, res, next) {
+  const windowMs = 15 * 60 * 1000;
+  const maxAttempts = 25;
+  const now = Date.now();
+  const key = (req.ip || 'unknown') + ':' + req.path;
+
+  const entry = authRateHits.get(key);
+  if (!entry || now > entry.resetAt) {
+    authRateHits.set(key, { count: 1, resetAt: now + windowMs });
+    if (authRateHits.size > 5000) {
+      for (const [k, v] of authRateHits) {
+        if (now > v.resetAt) authRateHits.delete(k);
+      }
+    }
+    return next();
+  }
+
+  entry.count += 1;
+  if (entry.count > maxAttempts) {
+    return res.status(429).json({
+      message: 'Too many attempts. Please wait a few minutes and try again.',
+    });
+  }
+  next();
+}
 
 // Serve frontend static files
 app.use(express.static(FRONTEND_DIR));
@@ -50,24 +103,42 @@ function escapeRegex(text) {
   return String(text || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Helper to normalize phone number into a 10-digit User ID
-function normalizePhone(rawPhone) {
-  let digits = String(rawPhone || '').replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) {
-    digits = digits.slice(2);
-  } else if (digits.length === 11 && digits.startsWith('0')) {
-    digits = digits.slice(1);
-  }
-  return digits;
+// Revoked token cache for immediate logout invalidation (stateless HMAC tokens survive restarts)
+const revokedTokens = new Map();
+
+function getBearerToken(req) {
+  const authHeader = req.headers.authorization || '';
+  return authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
 }
 
-// In-memory admin login sessions (token -> admin info)
-const adminSessions = new Map();
+function getAuthSession(req) {
+  const token = getBearerToken(req);
+  if (!token) return null;
+  if (revokedTokens.has(token)) return null;
+
+  const payload = verifyToken(token);
+  if (!payload) return null;
+  return { token, payload };
+}
+
+function revokeToken(token, exp) {
+  if (!token) return;
+  const now = Math.floor(Date.now() / 1000);
+  revokedTokens.set(token, exp || now + 7 * 24 * 60 * 60);
+  if (revokedTokens.size > 2000) {
+    for (const [k, expiresAt] of revokedTokens) {
+      if (now >= expiresAt) revokedTokens.delete(k);
+    }
+  }
+}
 
 function isValidAdminRequest(req) {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  return token && adminSessions.has(token) ? { token, admin: adminSessions.get(token) } : null;
+  const session = getAuthSession(req);
+  if (!session || session.payload.role !== 'admin') return null;
+  return {
+    token: session.token,
+    admin: { phone: session.payload.phone, name: session.payload.name },
+  };
 }
 
 function requireAdmin(req, res, next) {
@@ -83,13 +154,12 @@ function requireAdmin(req, res, next) {
 // ADMIN AUTH API (Phone Number + Password in MongoDB)
 // ============================================================
 function createAdminSession(admin) {
-  const token = crypto.randomBytes(24).toString('hex');
   const adminInfo = { phone: admin.phone, name: admin.name };
-  adminSessions.set(token, adminInfo);
+  const token = signToken({ role: 'admin', phone: admin.phone, name: admin.name });
   return { token, adminInfo };
 }
 
-app.post('/api/admin/login', async (req, res) => {
+app.post('/api/admin/login', authRateLimiter, async (req, res) => {
   try {
     const { phone, password } = req.body;
     const cleanPhone = normalizePhone(phone);
@@ -121,9 +191,9 @@ app.get('/api/admin/me', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/logout', (req, res) => {
-  const session = isValidAdminRequest(req);
+  const session = getAuthSession(req);
   if (session) {
-    adminSessions.delete(session.token);
+    revokeToken(session.token, session.payload.exp);
   }
   res.json({ message: 'Logged out.' });
 });
@@ -131,7 +201,7 @@ app.post('/api/admin/logout', (req, res) => {
 // ============================================================
 // AUTH & USER PROFILE API (User ID = Phone Number)
 // ============================================================
-app.post('/api/auth/signup', async (req, res) => {
+app.post('/api/auth/signup', authRateLimiter, async (req, res) => {
   try {
     const { fullName, phone, address, password } = req.body;
     const cleanPhone = normalizePhone(phone);
@@ -170,8 +240,11 @@ app.post('/api/auth/signup', async (req, res) => {
       passwordHash: hashPassword(password),
     });
 
+    const token = signToken({ role: 'user', userId: user.userId });
+
     res.status(201).json({
       message: 'Account created successfully!',
+      token: token,
       user: {
         userId: user.userId,
         fullName: user.fullName,
@@ -185,7 +258,7 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', authRateLimiter, async (req, res) => {
   try {
     const { phone, password } = req.body;
     const cleanPhone = normalizePhone(phone);
@@ -227,9 +300,12 @@ app.post('/api/auth/login', async (req, res) => {
       });
     }
 
+    const token = signToken({ role: 'user', userId: user.userId });
+
     res.json({
       message: 'Logged in successfully!',
       isAdmin: false,
+      token: token,
       user: {
         userId: user.userId,
         fullName: user.fullName,
@@ -246,6 +322,16 @@ app.post('/api/auth/login', async (req, res) => {
 app.get('/api/auth/user/:userId', async (req, res) => {
   try {
     const cleanPhone = normalizePhone(req.params.userId);
+    const session = getAuthSession(req);
+    if (!session) {
+      return res.status(401).json({ message: 'Authentication required.' });
+    }
+    const isOwner = session.payload.role === 'user' && session.payload.userId === cleanPhone;
+    const isAdminUser = session.payload.role === 'admin' && session.payload.phone === cleanPhone;
+    if (!isOwner && !isAdminUser) {
+      return res.status(403).json({ message: 'Access denied.' });
+    }
+
     const user = await User.findOne({ userId: cleanPhone });
 
     if (user) {
@@ -283,6 +369,14 @@ app.get('/api/auth/user/:userId', async (req, res) => {
 app.put('/api/auth/user/:userId', async (req, res) => {
   try {
     const cleanPhone = normalizePhone(req.params.userId);
+    const session = getAuthSession(req);
+    if (!session) {
+      return res.status(401).json({ message: 'Authentication required.' });
+    }
+    if (session.payload.role !== 'user' || session.payload.userId !== cleanPhone) {
+      return res.status(403).json({ message: 'Access denied.' });
+    }
+
     const { fullName, address } = req.body;
 
     if (!fullName || !address) {
@@ -551,14 +645,40 @@ app.delete('/api/features/:id', requireAdmin, async (req, res) => {
 // ============================================================
 app.get('/api/orders', async (req, res) => {
   try {
+    const session = getAuthSession(req);
     const filter = {};
+
     if (req.query.userId) {
-      filter.userId = normalizePhone(req.query.userId);
+      const targetUserId = normalizePhone(req.query.userId);
+      if (!session) {
+        return res.status(401).json({ message: 'Login required to view order history.' });
+      }
+      const isAuthorized =
+        session.payload.role === 'admin' ||
+        (session.payload.role === 'user' && session.payload.userId === targetUserId);
+      if (!isAuthorized) {
+        return res.status(403).json({ message: 'Access denied.' });
+      }
+      filter.userId = targetUserId;
     } else if (req.query.orderId) {
-      filter.orderId = String(req.query.orderId).trim();
+      const targetOrderId = String(req.query.orderId).trim();
+      if (!session) {
+        return res.status(401).json({ message: 'Authorization required to view this order.' });
+      }
+      if (session.payload.role === 'order') {
+        if (session.payload.orderId !== targetOrderId) {
+          return res.status(403).json({ message: 'Access denied.' });
+        }
+      } else if (session.payload.role === 'user') {
+        filter.userId = session.payload.userId;
+      } else if (session.payload.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied.' });
+      }
+      filter.orderId = targetOrderId;
     } else if (!isValidAdminRequest(req)) {
       return res.status(401).json({ message: 'Admin login required to view all orders.' });
     }
+
     const orders = await Order.find(filter).sort({ _id: -1 });
     res.json(orders);
   } catch (error) {
@@ -570,10 +690,17 @@ app.get('/api/orders', async (req, res) => {
 app.post('/api/orders', async (req, res) => {
   try {
     const { userId, customerName, phone, address, paymentMethod, items } = req.body;
+    const cleanPhone = normalizePhone(phone);
 
     if (!customerName || !phone || !address) {
       return res.status(400).json({
         message: 'Please fill in your name, phone number, and delivery address.',
+      });
+    }
+
+    if (cleanPhone.length !== 10) {
+      return res.status(400).json({
+        message: 'Please enter a valid 10-digit phone number.',
       });
     }
 
@@ -612,13 +739,24 @@ app.post('/api/orders', async (req, res) => {
     const handlingFee = 5;
     const grandTotal = itemTotal + deliveryFee + handlingFee;
 
-    const orderUserId = userId ? normalizePhone(userId) : normalizePhone(phone);
+    const session = getAuthSession(req);
+    const orderUserId =
+      session && session.payload.role === 'user'
+        ? session.payload.userId
+        : userId
+          ? normalizePhone(userId)
+          : cleanPhone;
+
+    const generatedOrderId =
+      'ZPC' +
+      Date.now().toString(36).toUpperCase() +
+      crypto.randomBytes(2).toString('hex').toUpperCase();
 
     const newOrder = await Order.create({
-      orderId: 'ZPC' + Date.now().toString().slice(-6),
+      orderId: generatedOrderId,
       userId: orderUserId,
       customerName: customerName.trim(),
-      phone: phone.trim(),
+      phone: cleanPhone,
       address: address.trim(),
       paymentMethod: paymentMethod || 'Cash on Delivery',
       items: orderItems,
@@ -628,12 +766,18 @@ app.post('/api/orders', async (req, res) => {
       grandTotal: grandTotal,
       etaMinutes: 12,
       status: 'Confirmed - Packing now',
-      createdAt: new Date().toLocaleString('en-IN'),
+      createdAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
     });
+
+    const orderToken = signToken(
+      { role: 'order', orderId: newOrder.orderId },
+      7 * 24 * 60 * 60
+    );
 
     res.status(201).json({
       message: 'Order placed successfully! Delivering soon.',
       order: newOrder,
+      orderToken: orderToken,
     });
   } catch (error) {
     console.error('Error saving order:', error);
@@ -665,6 +809,11 @@ app.patch('/api/orders/:orderId', requireAdmin, async (req, res) => {
     console.error('Error updating order:', error);
     res.status(500).json({ message: 'Could not update order.' });
   }
+});
+
+// JSON 404 for unknown API endpoints
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'API endpoint not found.' });
 });
 
 // Connect to MongoDB, seed starter data if empty, then start Express

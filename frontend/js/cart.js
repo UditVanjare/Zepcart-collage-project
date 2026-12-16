@@ -2,6 +2,7 @@
 
 const CART_STORAGE_KEY = 'zepcart_cart';
 const LAST_ORDER_KEY = 'zepcart_last_order_id';
+const LAST_ORDER_TOKEN_KEY = 'zepcart_last_order_token';
 const ORDER_CARD_DOCKED_KEY = 'zepcart_order_docked';
 
 // Backend URL: uses same origin in production & on port 3000, or :3000 via Live Server / file://
@@ -307,9 +308,15 @@ checkoutFormEl.addEventListener('submit', async (event) => {
       })),
     };
 
+    const authToken = typeof getAuthToken === 'function' ? getAuthToken() : '';
+    const orderHeaders = { 'Content-Type': 'application/json' };
+    if (authToken) {
+      orderHeaders.Authorization = 'Bearer ' + authToken;
+    }
+
     const response = await fetch(ORDERS_API_URL + '/api/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: orderHeaders,
       body: JSON.stringify(orderPayload),
     });
 
@@ -319,8 +326,11 @@ checkoutFormEl.addEventListener('submit', async (event) => {
       throw new Error(data.message || 'Could not place order');
     }
 
-    // Clear cart, save last order ID for live tracking, and show expanded card
+    // Clear cart, save last order ID & token for live tracking, and show expanded card
     localStorage.setItem(LAST_ORDER_KEY, data.order.orderId);
+    if (data.orderToken) {
+      localStorage.setItem(LAST_ORDER_TOKEN_KEY, data.orderToken);
+    }
     isOrderCardDocked = false;
     localStorage.setItem(ORDER_CARD_DOCKED_KEY, 'false');
     cart = [];
@@ -364,9 +374,14 @@ async function openPastOrders() {
 
   try {
     const activeUser = typeof getLoggedInUser === 'function' ? getLoggedInUser() : null;
+    const authToken = typeof getAuthToken === 'function' ? getAuthToken() : '';
     const lastOrderId = localStorage.getItem(LAST_ORDER_KEY);
+    const lastOrderToken = localStorage.getItem(LAST_ORDER_TOKEN_KEY);
 
-    if (!activeUser && !lastOrderId) {
+    const canQueryUser = Boolean(activeUser && authToken);
+    const canQueryGuestOrder = Boolean(lastOrderId && lastOrderToken);
+
+    if (!canQueryUser && !canQueryGuestOrder) {
       const box = document.createElement('div');
       box.className = 'empty-state';
 
@@ -390,10 +405,13 @@ async function openPastOrders() {
       return;
     }
 
-    const ordersUrl = activeUser
+    const ordersUrl = canQueryUser
       ? ORDERS_API_URL + '/api/orders?userId=' + encodeURIComponent(activeUser.userId)
       : ORDERS_API_URL + '/api/orders?orderId=' + encodeURIComponent(lastOrderId);
-    const response = await fetch(ordersUrl);
+    const requestToken = canQueryUser ? authToken : lastOrderToken;
+    const response = await fetch(ordersUrl, {
+      headers: { Authorization: 'Bearer ' + requestToken },
+    });
     if (!response.ok) {
       throw new Error('Could not load orders');
     }
@@ -531,20 +549,27 @@ async function refreshLiveOrderCard() {
   if (!liveOrderCardEl) return;
 
   const activeUser = typeof getLoggedInUser === 'function' ? getLoggedInUser() : null;
+  const authToken = typeof getAuthToken === 'function' ? getAuthToken() : '';
   const lastOrderId = localStorage.getItem(LAST_ORDER_KEY);
+  const lastOrderToken = localStorage.getItem(LAST_ORDER_TOKEN_KEY);
 
   let url = '';
-  if (activeUser && activeUser.userId) {
+  let requestToken = '';
+  if (activeUser && activeUser.userId && authToken) {
     url = ORDERS_API_URL + '/api/orders?userId=' + encodeURIComponent(activeUser.userId);
-  } else if (lastOrderId) {
+    requestToken = authToken;
+  } else if (lastOrderId && lastOrderToken) {
     url = ORDERS_API_URL + '/api/orders?orderId=' + encodeURIComponent(lastOrderId);
+    requestToken = lastOrderToken;
   } else {
     hideOrderTrackerCompletely();
     return;
   }
 
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, {
+      headers: { Authorization: 'Bearer ' + requestToken },
+    });
     if (!res.ok) {
       hideOrderTrackerCompletely();
       return;

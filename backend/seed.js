@@ -8,7 +8,7 @@ const Category = require('./models/Category');
 const Poster = require('./models/Poster');
 const Feature = require('./models/Feature');
 const Admin = require('./models/Admin');
-const { hashPassword } = require('./config/authUtils');
+const { hashPassword, normalizePhone } = require('./config/authUtils');
 
 function loadSeedJson(filename) {
   const filePath = path.join(__dirname, 'data', filename);
@@ -40,19 +40,42 @@ async function seedIfEmpty() {
     console.log('Seeded initial store features into MongoDB.');
   }
 
-  // Ensure default phone-based Admin exists (remove old email-based admin doc if present)
-  const adminPhone = process.env.ADMIN_PHONE || '1234512345';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+  // Ensure phone-based Admin exists without seeding weak default credentials in production
+  const isProd = process.env.NODE_ENV === 'production';
+  const envAdminPhone = normalizePhone(process.env.ADMIN_PHONE);
+  const envAdminPassword = process.env.ADMIN_PASSWORD ? String(process.env.ADMIN_PASSWORD) : '';
   await Admin.deleteMany({ phone: { $exists: false } });
 
-  const existingAdmin = await Admin.findOne({ phone: adminPhone });
-  if (!existingAdmin) {
-    await Admin.create({
-      phone: adminPhone,
-      name: 'Store Admin',
-      passwordHash: hashPassword(adminPassword),
-    });
-    console.log('Seeded default admin account into MongoDB:', adminPhone);
+  if (envAdminPhone && envAdminPassword) {
+    const existingAdmin = await Admin.findOne({ phone: envAdminPhone });
+    if (!existingAdmin) {
+      await Admin.create({
+        phone: envAdminPhone,
+        name: 'Store Admin',
+        passwordHash: hashPassword(envAdminPassword),
+      });
+      console.log('Seeded configured admin account into MongoDB:', envAdminPhone);
+    }
+  } else if (!isProd) {
+    const devPhone = '1234512345';
+    const existingAdmin = await Admin.findOne({ phone: devPhone });
+    if (!existingAdmin) {
+      await Admin.create({
+        phone: devPhone,
+        name: 'Store Admin',
+        passwordHash: hashPassword('admin123'),
+      });
+      console.warn(
+        'Seeded default development admin account (set ADMIN_PHONE and ADMIN_PASSWORD before deploying).'
+      );
+    }
+  } else {
+    const adminCount = await Admin.countDocuments();
+    if (adminCount === 0) {
+      console.warn(
+        'WARNING: No admin account exists in MongoDB. Set ADMIN_PHONE and ADMIN_PASSWORD to seed one.'
+      );
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 /* Authentication and saved delivery details */
 
 const USER_STORAGE_KEY = 'zepcart_user';
+const USER_TOKEN_KEY = 'zepcart_user_token';
 const ADMIN_SESSION_KEY = 'zepcart_admin_token';
 
 // Same origin in production & port 3000; fall back to :3000 only via Live Server / file://
@@ -57,15 +58,23 @@ function loadSavedUser() {
   }
 }
 
-function setLoggedInUser(user) {
+function setLoggedInUser(user, token) {
   currentUser = user;
   if (user) {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+    if (token) {
+      localStorage.setItem(USER_TOKEN_KEY, token);
+    }
   } else {
     localStorage.removeItem(USER_STORAGE_KEY);
+    localStorage.removeItem(USER_TOKEN_KEY);
   }
   updateAuthNavbarButton();
   document.dispatchEvent(new Event('auth-updated'));
+}
+
+function getAuthToken() {
+  return localStorage.getItem(USER_TOKEN_KEY) || sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
 }
 
 function getLoggedInUser() {
@@ -148,12 +157,14 @@ loginFormEl.addEventListener('submit', async (event) => {
     }
 
     if (data.isAdmin && data.token) {
+      localStorage.removeItem(USER_TOKEN_KEY);
       sessionStorage.setItem(ADMIN_SESSION_KEY, data.token);
+      setLoggedInUser(data.user);
     } else {
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      setLoggedInUser(data.user, data.token);
     }
 
-    setLoggedInUser(data.user);
     loginFormEl.reset();
     authDialogEl.close();
     if (typeof showToast === 'function') {
@@ -192,7 +203,8 @@ signupFormEl.addEventListener('submit', async (event) => {
       throw new Error(data.message || 'Sign up failed. Please check your details.');
     }
 
-    setLoggedInUser(data.user);
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    setLoggedInUser(data.user, data.token);
     signupFormEl.reset();
     authDialogEl.close();
     if (typeof showToast === 'function') {
@@ -216,9 +228,15 @@ profileFormEl.addEventListener('submit', async (event) => {
   if (!currentUser) return;
 
   try {
+    const token = getAuthToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers.Authorization = 'Bearer ' + token;
+    }
+
     const res = await fetch(AUTH_API_URL + '/api/auth/user/' + currentUser.userId, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: headers,
       body: JSON.stringify({
         fullName: profileNameEl.value.trim(),
         address: profileAddressEl.value.trim(),
@@ -226,6 +244,10 @@ profileFormEl.addEventListener('submit', async (event) => {
     });
 
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) {
+      setLoggedInUser(null);
+      throw new Error('Session expired. Please log in again.');
+    }
     if (!res.ok) {
       throw new Error(data.message || 'Could not update delivery details');
     }
@@ -253,12 +275,20 @@ logoutBtnEl.addEventListener('click', () => {
 // ------------------------------------------------------------
 async function syncSavedUserFromDB() {
   if (!currentUser || !currentUser.userId) return;
+  const token = getAuthToken();
+  if (!token) {
+    setLoggedInUser(null);
+    return;
+  }
+
   try {
-    const res = await fetch(AUTH_API_URL + '/api/auth/user/' + currentUser.userId);
+    const res = await fetch(AUTH_API_URL + '/api/auth/user/' + currentUser.userId, {
+      headers: { Authorization: 'Bearer ' + token },
+    });
     if (res.ok) {
       const data = await res.json();
       setLoggedInUser(data.user);
-    } else if (res.status === 404) {
+    } else if (res.status === 401 || res.status === 403 || res.status === 404) {
       setLoggedInUser(null);
     }
   } catch (err) {
