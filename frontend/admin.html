@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Zepcart.</title>
+  <link rel="icon" type="image/svg+xml" href="images/zepcart-logo.svg">
+  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/admin.css?v=18">
+</head>
+<body>
+  <!-- ================= ADMIN NAVBAR ================= -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <a href="index.html" class="brand-logo" aria-label="Zepcart Storefront">
+          <img src="images/zepcart-logo.svg" alt="" class="logo-icon" width="38" height="38">
+          <span class="logo-text"><span class="logo-brand">Zepcart</span><span class="logo-dot">.</span></span>
+        </a>
+        <span class="admin-badge">Admin Panel</span>
+      </div>
+
+      <div class="nav-actions">
+        <span id="admin-email-badge" class="admin-email-badge" hidden></span>
+        <button type="button" id="admin-logout-btn" class="delete-btn" hidden>Logout</button>
+        <a href="index.html" class="back-store-link">&larr; Back to Store</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- ================= ADMIN LOGIN GATE ================= -->
+    <section id="admin-login-view" class="admin-login-wrapper">
+      <form id="admin-login-form" class="admin-card-form admin-login-card">
+        <h1>Admin Login</h1>
+        <p class="admin-row-sub">Sign in with your administrator phone number and password.</p>
+
+        <label for="admin-phone">Admin Phone Number</label>
+        <input type="tel" id="admin-phone" placeholder="1234512345" autocomplete="tel" required>
+
+        <label for="admin-password">Password</label>
+        <input type="password" id="admin-password" placeholder="Enter admin password" autocomplete="current-password" required>
+
+        <p id="admin-login-error" class="form-error" hidden></p>
+
+        <button type="submit" id="admin-login-submit" class="admin-submit-btn">Login to Dashboard</button>
+      </form>
+    </section>
+
+    <!-- ================= PROTECTED ADMIN DASHBOARD ================= -->
+    <div id="admin-dashboard-view" hidden>
+    <!-- Summary Stats -->
+    <section class="stats-grid" aria-label="Store statistics">
+      <div class="stat-card">
+        <span class="stat-label">Total Products</span>
+        <strong id="stat-products">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Categories</span>
+        <strong id="stat-categories">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Hero Posters</span>
+        <strong id="stat-posters">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Orders</span>
+        <strong id="stat-orders">0</strong>
+      </div>
+    </section>
+
+    <!-- Admin Section Tabs -->
+    <nav class="admin-tabs" aria-label="Admin sections">
+      <button type="button" class="admin-tab-btn active" data-panel="products-panel">Products</button>
+      <button type="button" class="admin-tab-btn" data-panel="categories-panel">Categories</button>
+      <button type="button" class="admin-tab-btn" data-panel="posters-panel">Hero Posters</button>
+      <button type="button" class="admin-tab-btn" data-panel="features-panel">Store Features</button>
+      <button type="button" class="admin-tab-btn" data-panel="orders-panel">Orders</button>
+    </nav>
+
+    <p id="admin-status-msg" class="admin-status-msg" hidden></p>
+
+    <!-- ================= 1. PRODUCTS PANEL ================= -->
+    <section id="products-panel" class="admin-panel">
+      <div class="admin-two-col">
+        <form id="add-product-form" class="admin-card-form">
+          <h2>Add New Product</h2>
+
+          <label for="prod-name">Product Name</label>
+          <input type="text" id="prod-name" placeholder="e.g. Fresh Strawberry Pack" required>
+
+          <label for="prod-category">Category</label>
+          <select id="prod-category" required></select>
+
+          <label for="prod-unit">Unit / Weight</label>
+          <input type="text" id="prod-unit" placeholder="e.g. 250 g or 1 ltr" required>
+
+          <div class="form-row-2">
+            <div>
+              <label for="prod-price">Selling Price (₹)</label>
+              <input type="number" id="prod-price" min="1" placeholder="45" required>
+            </div>
+            <div>
+              <label for="prod-mrp">MRP (₹, optional)</label>
+              <input type="number" id="prod-mrp" min="1" placeholder="55">
+            </div>
+          </div>
+
+          <label for="prod-image-select">Choose Icon</label>
+          <select id="prod-image-select">
+            <option value="images/milk.jpg">Milk Carton</option>
+            <option value="images/bread.jpg">Bread Loaf</option>
+            <option value="images/butter.jpg">Butter</option>
+            <option value="images/eggs.jpg">Eggs</option>
+            <option value="images/banana.jpg">Bananas</option>
+            <option value="images/tomato.jpg">Tomatoes</option>
+            <option value="images/potato.jpg">Potatoes</option>
+            <option value="images/chips.jpg">Chips Pack</option>
+            <option value="images/cola.jpg">Soft Drink</option>
+            <option value="images/juice.jpg">Fruit Juice</option>
+            <option value="images/chocolate.jpg">Chocolate</option>
+            <option value="images/noodles.jpg">Instant Noodles</option>
+            <option value="images/coffee.jpg">Coffee</option>
+            <option value="images/pharma.jpg">Health Care</option>
+            <option value="images/petfood.jpg">Pet Food</option>
+            <option value="images/diapers.jpg">Baby Care</option>
+          </select>
+
+          <label for="prod-image-custom">Or Custom Image URL (optional)</label>
+          <input type="text" id="prod-image-custom" placeholder="https://... or images/milk.jpg">
+
+          <button type="submit" class="admin-submit-btn">+ Add Product</button>
+        </form>
+
+        <div class="admin-list-card">
+          <h2>All Products</h2>
+          <div id="admin-products-list" class="admin-items-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. CATEGORIES PANEL ================= -->
+    <section id="categories-panel" class="admin-panel" hidden>
+      <div class="admin-two-col">
+        <form id="add-category-form" class="admin-card-form">
+          <h2>Add New Category</h2>
+
+          <label for="cat-name">Category Name</label>
+          <input type="text" id="cat-name" placeholder="e.g. Organic Dry Fruits" required>
+
+          <label for="cat-image-select">Category Icon</label>
+          <select id="cat-image-select">
+            <option value="images/milk.jpg">Dairy</option>
+            <option value="images/banana.jpg">Fruits &amp; Veggies</option>
+            <option value="images/cola.jpg">Beverages</option>
+            <option value="images/chips.jpg">Snacks</option>
+            <option value="images/noodles.jpg">Instant Food</option>
+            <option value="images/chocolate.jpg">Sweets</option>
+            <option value="images/poppins.jpg">Candies</option>
+            <option value="images/pharma.jpg">Wellness</option>
+            <option value="images/diapers.jpg">Baby Care</option>
+            <option value="images/petfood.jpg">Pet Care</option>
+          </select>
+
+          <label for="cat-image-custom">Or Custom Icon URL (optional)</label>
+          <input type="text" id="cat-image-custom" placeholder="https://... or images/milk.jpg">
+
+          <button type="submit" class="admin-submit-btn">+ Add Category</button>
+        </form>
+
+        <div class="admin-list-card">
+          <h2>All Categories</h2>
+          <div id="admin-categories-list" class="admin-items-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. HERO POSTERS PANEL ================= -->
+    <section id="posters-panel" class="admin-panel" hidden>
+      <div class="admin-two-col">
+        <form id="add-poster-form" class="admin-card-form">
+          <h2>Add Hero Poster</h2>
+
+          <label for="poster-badge">Top Badge Text</label>
+          <input type="text" id="poster-badge" placeholder="e.g. WEEKEND MEGA SALE" required>
+
+          <label for="poster-title">Poster Headline</label>
+          <input type="text" id="poster-title" placeholder="e.g. Fresh Fruits at 30% Off Today" required>
+
+          <label for="poster-subtitle">Subtitle</label>
+          <textarea id="poster-subtitle" rows="2" placeholder="Short description shown on the poster" required></textarea>
+
+          <div class="form-row-2">
+            <div>
+              <label for="poster-cta">Button Text</label>
+              <input type="text" id="poster-cta" value="Shop Now →" required>
+            </div>
+            <div>
+              <label for="poster-category">Opens Category</label>
+              <select id="poster-category"></select>
+            </div>
+          </div>
+
+          <label for="poster-image-select">Poster Image</label>
+          <select id="poster-image-select">
+            <option value="images/hero-poster-1.jpg">Fresh Groceries Poster (Lavender)</option>
+            <option value="images/hero-poster-2.jpg">Snacks &amp; Drinks Poster (Purple)</option>
+            <option value="images/hero-poster-3.jpg">Morning Breakfast Poster (Cream)</option>
+          </select>
+
+          <label for="poster-image-custom">Or Custom Poster Image URL (optional)</label>
+          <input type="text" id="poster-image-custom" placeholder="https://...">
+
+          <label for="poster-theme">Text Style</label>
+          <select id="poster-theme">
+            <option value="light">Dark text (for light/lavender poster)</option>
+            <option value="dark">White text (for dark purple poster)</option>
+          </select>
+
+          <button type="submit" class="admin-submit-btn">+ Add Hero Poster</button>
+        </form>
+
+        <div class="admin-list-card">
+          <h2>Active Hero Posters</h2>
+          <div id="admin-posters-list" class="admin-items-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. STORE FEATURES PANEL ================= -->
+    <section id="features-panel" class="admin-panel" hidden>
+      <div class="admin-two-col">
+        <form id="add-feature-form" class="admin-card-form">
+          <h2>Add Store Feature</h2>
+
+          <label for="feat-icon">Icon (Emoji)</label>
+          <input type="text" id="feat-icon" value="🎁" maxlength="4" required>
+
+          <label for="feat-title">Feature Title</label>
+          <input type="text" id="feat-title" placeholder="e.g. Easy Returns" required>
+
+          <label for="feat-subtitle">Short Description</label>
+          <input type="text" id="feat-subtitle" placeholder="e.g. Instant refund on damaged items" required>
+
+          <button type="submit" class="admin-submit-btn">+ Add Feature</button>
+        </form>
+
+        <div class="admin-list-card">
+          <h2>Active Store Features</h2>
+          <div id="admin-features-list" class="admin-items-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. ORDERS PANEL ================= -->
+    <section id="orders-panel" class="admin-panel" hidden>
+      <div class="admin-list-card">
+        <h2>Customer Orders</h2>
+        <div id="admin-orders-list" class="admin-items-list"></div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <script src="js/admin.js?v=14" defer></script>
+</body>
+</html>
